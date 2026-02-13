@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nettoyer les Données localStorage - EduSynth</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(to bottom right, #f8fafc, #e0f2fe);
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #0f766e;
+            margin-bottom: 10px;
+        }
+        p {
+            color: #475569;
+            line-height: 1.6;
+        }
+        button {
+            background: linear-gradient(to right, #0f766e, #0891b2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-top: 20px;
+        }
+        button:hover {
+            background: linear-gradient(to right, #115e59, #0e7490);
+        }
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background: #f0fdfa;
+            border: 1px solid #5eead4;
+            color: #115e59;
+        }
+        .error {
+            background: #fef2f2;
+            border-color: #fca5a5;
+            color: #991b1b;
+        }
+        .warning {
+            background: #fffbeb;
+            border-color: #fcd34d;
+            color: #92400e;
+        }
+        code {
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧹 Nettoyer les Données EduSynth</h1>
+        <p>
+            Cet outil permet de nettoyer le localStorage de votre navigateur pour résoudre les problèmes de validation des quiz.
+            Les anciens quizzes utilisaient un format incompatible avec la nouvelle version de l'application.
+        </p>
+        
+        <p>
+            <strong>⚠️ Attention :</strong> Cette action supprimera tous vos quizzes et résultats sauvegardés localement.
+            Vos cours seront conservés.
+        </p>
+
+        <button onclick="clearQuizData()">Nettoyer les Quizzes</button>
+        <button onclick="clearAllData()">Tout Supprimer</button>
+        <button onclick="showData()">Voir les Données</button>
+
+        <div id="status"></div>
+    </div>
+
+    <script>
+        function clearQuizData() {
+            try {
+                const quizzesBefore = localStorage.getItem('edusynth_quizzes');
+                const attemptsBefore = localStorage.getItem('edusynth_attempts');
+                
+                localStorage.removeItem('edusynth_quizzes');
+                localStorage.removeItem('edusynth_attempts');
+                
+                showStatus('✅ Quizzes et résultats supprimés avec succès ! Rechargez l\'application EduSynth.', 'status');
+                
+                console.log('Données supprimées:', {
+                    quizzes: quizzesBefore,
+                    attempts: attemptsBefore
+                });
+            } catch (error) {
+                showStatus('❌ Erreur : ' + error.message, 'error');
+            }
+        }
+
+        function clearAllData() {
+            if (confirm('⚠️ Êtes-vous sûr de vouloir supprimer TOUTES les données (cours, quizzes, résultats) ?')) {
+                try {
+                    localStorage.removeItem('edusynth_courses');
+                    localStorage.removeItem('edusynth_quizzes');
+                    localStorage.removeItem('edusynth_attempts');
+                    
+                    showStatus('✅ Toutes les données ont été supprimées ! L\'application utilisera maintenant les données par défaut.', 'status');
+                } catch (error) {
+                    showStatus('❌ Erreur : ' + error.message, 'error');
+                }
+            }
+        }
+
+        function showData() {
+            const courses = localStorage.getItem('edusynth_courses');
+            const quizzes = localStorage.getItem('edusynth_quizzes');
+            const attempts = localStorage.getItem('edusynth_attempts');
+            
+            const info = `
+                <strong>Données stockées :</strong><br>
+                <code>edusynth_courses</code>: ${courses ? (JSON.parse(courses).length + ' cours') : 'aucun'}<br>
+                <code>edusynth_quizzes</code>: ${quizzes ? (JSON.parse(quizzes).length + ' quizzes') : 'aucun'}<br>
+                <code>edusynth_attempts</code>: ${attempts ? (JSON.parse(attempts).length + ' tentatives') : 'aucune'}
+            `;
+            
+            showStatus(info, 'warning');
+        }
+
+        function showStatus(message, type = 'status') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.className = type;
+            statusDiv.innerHTML = message;
+            statusDiv.style.display = 'block';
+        }
+
+        // Auto-check on load
+        window.onload = showData;
+    </script>
+</body>
+</html>
